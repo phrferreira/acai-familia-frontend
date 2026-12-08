@@ -3,6 +3,7 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { RouterProvider } from 'react-router-dom'
 import { AuthProvider } from '@/features/auth/AuthContext'
 import { Spinner } from '@/components/ui/Spinner'
+import { ToastProvider } from '@/components/Toast'
 import { ApiError } from '@/lib/http'
 import { router } from './routes'
 
@@ -19,11 +20,13 @@ const queryClient = new QueryClient({
 export default function App() {
   return (
     <QueryClientProvider client={queryClient}>
-      <AuthProvider>
-        <Suspense fallback={<Spinner />}>
-          <RouterProvider router={router} />
-        </Suspense>
-      </AuthProvider>
+      <ToastProvider>
+        <AuthProvider>
+          <Suspense fallback={<Spinner />}>
+            <RouterProvider router={router} />
+          </Suspense>
+        </AuthProvider>
+      </ToastProvider>
     </QueryClientProvider>
   )
 }

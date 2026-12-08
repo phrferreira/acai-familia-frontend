@@ -15,7 +15,7 @@ export class ApiError extends Error {
 }
 
 type Auth = 'user' | 'device' | false
-type Query = Record<string, string | number | boolean | null | undefined>
+export type Query = Record<string, string | number | boolean | null | undefined>
 
 export interface RequestOptions {
   method?: 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE'
@@ -67,6 +67,9 @@ function renovar(): Promise<boolean> {
   return refreshing
 }
 
+/** Renova o par de tokens (single-flight). Usado também pelo SSE ao reconectar com access vencido. */
+export const renovarSessao = () => renovar()
+
 export function authHeader(auth: Auth): Record<string, string> {
   const t = auth === 'device' ? tokens.device() : auth === 'user' ? tokens.access() : null
   return t ? { Authorization: `Bearer ${t}` } : {}
@@ -79,13 +82,18 @@ async function toError(res: Response): Promise<ApiError> {
     const body = await res.json()
     if (typeof body?.code === 'string') code = body.code
     if (typeof body?.detail === 'string') detail = body.detail
-    else if (Array.isArray(body?.detail)) { code = 'validacao'; detail = 'Dados inválidos' }
+    else if (Array.isArray(body?.detail)) {
+      code = 'validacao'
+      const d = body.detail[0] as { loc?: unknown[]; msg?: string } | undefined
+      const campo = d?.loc?.filter((x) => typeof x === 'string' && x !== 'body').join('.')
+      detail = d?.msg ? `Dados inválidos${campo ? ` (${campo})` : ''}: ${d.msg}` : 'Dados inválidos'
+    }
   } catch { /* corpo vazio */ }
   const ra = Number(res.headers.get('Retry-After'))
   return new ApiError(res.status, code, detail, Number.isFinite(ra) && ra > 0 ? ra : undefined)
 }
 
-export async function request<T = void>(path: string, opts: RequestOptions = {}): Promise<T> {
+async function enviar(path: string, opts: RequestOptions): Promise<Response> {
   const { method = 'GET', body, query, auth = 'user', signal } = opts
 
   const send = () =>
@@ -107,8 +115,28 @@ export async function request<T = void>(path: string, opts: RequestOptions = {})
   }
 
   if (!res.ok) throw await toError(res)
+  return res
+}
+
+export async function request<T = void>(path: string, opts: RequestOptions = {}): Promise<T> {
+  const res = await enviar(path, opts)
   if (res.status === 204) return undefined as T
   return (await res.json()) as T
+}
+
+/** Baixa um arquivo (CSV/PDF) com o Bearer e dispara o download no navegador. */
+export async function baixarArquivo(path: string, query: Query, nomeFallback: string): Promise<void> {
+  const res = await enviar(path, { query })
+  const cd = res.headers.get('Content-Disposition') ?? ''
+  const nome = /filename="?([^";]+)"?/i.exec(cd)?.[1]
+  const url = URL.createObjectURL(await res.blob())
+  const a = document.createElement('a')
+  a.href = url
+  a.download = nome ? decodeURIComponent(nome) : nomeFallback
+  document.body.appendChild(a)
+  a.click()
+  a.remove()
+  setTimeout(() => URL.revokeObjectURL(url), 1000)
 }
 
 export const api = {

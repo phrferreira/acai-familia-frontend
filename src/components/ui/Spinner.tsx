@@ -1,3 +1,3 @@
-export function Spinner() {
-  return <p className="spinner" role="status">Carregando…</p>
+export function Spinner({ texto = 'Carregando…' }: { texto?: string }) {
+  return <p className="spinner" role="status">{texto}</p>
 }

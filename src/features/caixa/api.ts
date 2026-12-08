@@ -14,8 +14,9 @@ export interface SessaoDetalhe extends SessaoResumo {
 }
 
 export const caixaApi = {
+  /** 404 `nenhuma_sessao_aberta` quando o caixa está fechado. */
   atual: () => api.get<SessaoDetalhe>('/caixa/sessoes/atual'),
-  listar: (q?: PaginacaoQuery) => api.get<Pagina<SessaoResumo>>('/caixa/sessoes', { ...q }),
+  listar: (q?: PaginacaoQuery & { de?: string; ate?: string }) => api.get<Pagina<SessaoResumo>>('/caixa/sessoes', { ...q }),
   obter: (id: number) => api.get<SessaoDetalhe>(`/caixa/sessoes/${id}`),
   abrir: (valor_abertura: Dinheiro, observacao?: string) => api.post<SessaoDetalhe>('/caixa/sessoes', { valor_abertura, observacao }),
   movimentar: (id: number, b: { tipo: TipoMovimento; valor: Dinheiro; motivo: string }) =>

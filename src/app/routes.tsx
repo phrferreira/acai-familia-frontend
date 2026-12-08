@@ -1,7 +1,6 @@
-import { lazy, Suspense } from 'react'
+import { lazy } from 'react'
 import { createBrowserRouter, Navigate, type RouteObject } from 'react-router-dom'
 import { AppLayout } from '@/components/AppLayout'
-import { Spinner } from '@/components/ui/Spinner'
 import { RequireAuth, RequireRole } from '@/features/auth/guards'
 import LoginPage from '@/features/auth/LoginPage'
 import NotFoundPage from '@/pages/NotFoundPage'
@@ -13,12 +12,8 @@ const CardapioPage = lazy(() => import('@/features/cardapio/CardapioPage'))
 const EstoquePage = lazy(() => import('@/features/estoque/EstoquePage'))
 const FinanceiroPage = lazy(() => import('@/features/financeiro/FinanceiroPage'))
 const DashboardPage = lazy(() => import('@/features/dashboard/DashboardPage'))
-const BotPage = lazy(() => import('@/features/bot/BotPage'))
-const CelularesPage = lazy(() => import('@/features/dispositivos/CelularesPage'))
 const UsuariosPage = lazy(() => import('@/features/usuarios/UsuariosPage'))
 const PerfilPage = lazy(() => import('@/features/auth/PerfilPage'))
-const ParearPage = lazy(() => import('@/features/dispositivos/ParearPage'))
-const MobilePedidosPage = lazy(() => import('@/features/dispositivos/MobilePedidosPage'))
 
 const papeisDe = (to: string) => NAV.find((n) => n.to === to)!.papeis
 
@@ -29,9 +24,6 @@ const protegida = (to: string, el: React.ReactNode): RouteObject => ({
 
 export const router = createBrowserRouter([
   { path: '/login', element: <LoginPage /> },
-  // Celular pareado: sem login de usuário.
-  { path: '/parear', element: <Suspense fallback={<Spinner />}><ParearPage /></Suspense> },
-  { path: '/m', element: <Suspense fallback={<Spinner />}><MobilePedidosPage /></Suspense> },
   {
     element: <RequireAuth />,
     children: [{
@@ -44,8 +36,6 @@ export const router = createBrowserRouter([
         protegida('/estoque', <EstoquePage />),
         protegida('/financeiro', <FinanceiroPage />),
         protegida('/dashboard', <DashboardPage />),
-        protegida('/bot', <BotPage />),
-        protegida('/celulares', <CelularesPage />),
         protegida('/usuarios', <UsuariosPage />),
         { path: 'perfil', element: <PerfilPage /> },
       ],

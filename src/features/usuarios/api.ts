@@ -6,7 +6,7 @@ export interface UsuarioCreate { nome: string; email: string; senha: string; pap
 export interface UsuarioUpdate { nome?: string; email?: string; papel?: Papel }
 
 export const usuariosApi = {
-  listar: (q?: PaginacaoQuery) => api.get<Pagina<Usuario>>('/usuarios', { ...q }),
+  listar: (q?: PaginacaoQuery & { q?: string }) => api.get<Pagina<Usuario>>('/usuarios', { ...q }),
   obter: (id: number) => api.get<Usuario>(`/usuarios/${id}`),
   criar: (b: UsuarioCreate) => api.post<Usuario>('/usuarios', b),
   atualizar: (id: number, b: UsuarioUpdate) => api.patch<Usuario>(`/usuarios/${id}`, b),
