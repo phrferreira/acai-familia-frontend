@@ -43,7 +43,11 @@ export default function LoginPage() {
       <form className="login-card" onSubmit={enviar}>
         <div className="brand" style={{ padding: 0 }}>
           <div className="brand-mark" aria-hidden="true">A</div>
-          <span style={{ fontSize: 22 }}>Açaí Família</span>
+          <span style={{ fontSize: 24 }}>Açaí Família</span>
+        </div>
+        <div className="login-head">
+          <h1>Bem-vindo de volta</h1>
+          <p>Entre com seu e-mail e senha para continuar.</p>
         </div>
         <TextField label="E-mail" type="email" autoComplete="username" value={email} onChange={(e) => setEmail(e.target.value)} required autoFocus />
         <TextField label="Senha" type="password" autoComplete="current-password" placeholder="Sua senha" value={senha} onChange={(e) => setSenha(e.target.value)} required />
